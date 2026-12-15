@@ -200,6 +200,30 @@ public class KeyHook {
             case 5:
                 startActivity("com.oplus.aimemory", "com.oplus.aimemory.MainActivity");
                 break;
+            case 6:
+                toggleFlashlight();
+                break;
+        }
+    }
+
+    // 常用功能：官方手电筒。转发给 SystemUI 进程内的 FlashlightHook，由其调用
+    // FlashlightControllerImpl.setFlashlightFromUser()，与点控制中心磁贴等价。
+    private void toggleFlashlight() {
+        try {
+            Context systemContext = (Context) XposedHelpers.callStaticMethod(
+                    XposedHelpers.findClass("android.app.ActivityThread", null),
+                    "currentApplication"
+            );
+            if (systemContext == null) {
+                XposedBridge.log("toggleFlashlight: systemContext is null");
+                return;
+            }
+            Intent intent = new Intent("me.siowu.OplusKeyHook.TOGGLE_FLASHLIGHT");
+            intent.setPackage("com.android.systemui");
+            systemContext.sendBroadcast(intent);
+            XposedBridge.log("toggleFlashlight: broadcast sent to systemui");
+        } catch (Throwable t) {
+            XposedBridge.log("toggleFlashlight failed: " + t);
         }
     }
 
